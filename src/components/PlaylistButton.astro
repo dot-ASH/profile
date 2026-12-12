@@ -1,0 +1,69 @@
+---
+import { faSpotify } from '@fortawesome/free-brands-svg-icons';
+import { music } from '../data/profile';
+import Icon from './Icon.astro';
+---
+
+<a
+  class="playlist enter"
+  style="--enter-name: enter-drop; --enter-delay: 300ms; --enter-duration: 320ms"
+  href={music.playlistUrl}
+  aria-label={`${music.playlistName} playlist on Spotify`}
+>
+  <Icon icon={faSpotify} class="playlist__glyph" />
+  <span class="playlist__label" aria-hidden="true">{music.playlistName}</span>
+</a>
+
+<style>
+  .playlist {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    font-size: 20px;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      scale var(--dur-fast) var(--ease-out);
+  }
+
+  .playlist :global(.playlist__glyph) {
+    color: #1ed760;
+  }
+
+  .playlist__label {
+    display: none;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .playlist:active {
+    scale: 0.96;
+  }
+
+  @media (hover: hover) {
+    .playlist:hover {
+      background: rgb(243 230 211 / 0.12);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .playlist {
+      width: auto;
+      height: 52px;
+      padding: 0 20px 0 16px;
+      font-size: 22px;
+    }
+
+    .playlist__label {
+      display: inline;
+    }
+  }
+</style>

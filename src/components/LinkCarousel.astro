@@ -1,0 +1,392 @@
+---
+import { faChevronLeft, faChevronRight, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { links } from '../data/profile';
+import Icon from './Icon.astro';
+import LinkBubble from './LinkBubble.astro';
+
+const initialIndex = 1;
+const initialLink = links[initialIndex];
+---
+
+<dialog class="carousel" aria-label="Find me on" data-carousel data-initial-index={initialIndex}>
+  <div class="carousel__dim" data-carousel-dim></div>
+  <div class="carousel__wheel" data-carousel-wheel>
+    <div class="carousel__orbit" data-carousel-orbit></div>
+    <div class="carousel__slot" data-carousel-slot aria-hidden="true">
+      <svg class="carousel__progress" viewBox="0 0 100 100">
+        <circle class="carousel__progress-track" cx="50" cy="50" r="48" />
+        <circle class="carousel__progress-bar" cx="50" cy="50" r="48" pathLength="100" data-carousel-progress />
+      </svg>
+    </div>
+  </div>
+
+  <ul class="carousel__items">
+    {
+      links.map((link, index) => (
+        <li>
+          <a
+            class="carousel__item"
+            href={link.url}
+            target={link.url.startsWith('mailto:') ? undefined : '_blank'}
+            rel={link.url.startsWith('mailto:') ? undefined : 'noopener'}
+            aria-label={`${link.name}: ${link.handle}`}
+            data-carousel-item
+            data-index={index}
+            data-name={link.name}
+            data-handle={link.handle}
+          >
+            <span class="carousel__glow" data-carousel-glow />
+            <LinkBubble link={link} class="carousel__bubble">
+              <span class="carousel__count" aria-hidden="true" data-carousel-count />
+            </LinkBubble>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="carousel__label" data-carousel-label>
+    <div class="carousel__current" aria-live="polite" data-carousel-current>
+      <p class="carousel__name" data-carousel-name>{initialLink.name}</p>
+      <p class="carousel__handle" data-carousel-handle>{initialLink.handle}</p>
+    </div>
+    <p class="carousel__hint" aria-hidden="true">
+      <span class="carousel__chevron" data-carousel-chevron="left"><Icon icon={faChevronLeft} /></span>
+      <span class="carousel__hint-touch">Drag into the circle to open</span>
+      <span class="carousel__hint-pointer">Scroll to choose · click to open</span>
+      <span class="carousel__chevron" data-carousel-chevron="right"><Icon icon={faChevronRight} /></span>
+    </p>
+    <button class="carousel__cancel" type="button" data-carousel-cancel>
+      <Icon icon={faXmark} />
+      <span>Cancel</span>
+    </button>
+  </div>
+
+  <button class="carousel__close visually-hidden" type="button" data-carousel-close>
+    <Icon icon={faXmark} />
+    <span>Close</span>
+  </button>
+</dialog>
+
+<script>
+  import { setUpLinkCarousel } from '../scripts/carousel';
+  setUpLinkCarousel();
+</script>
+
+<style>
+  .carousel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cream);
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    --cx: 50vw;
+    --cy: 50vh;
+    --wheel-size: 456px;
+    --orbit-radius: 180px;
+    --item-size: 70px;
+    --label-offset: -118px;
+  }
+
+  .carousel::backdrop {
+    background: transparent;
+  }
+
+  .carousel:focus {
+    outline: none;
+  }
+
+  .carousel__dim {
+    position: absolute;
+    inset: 0;
+    background: rgb(18 11 8 / 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .carousel__wheel {
+    position: absolute;
+    left: var(--cx);
+    top: var(--cy);
+    width: var(--wheel-size);
+    height: var(--wheel-size);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2b1c15, #1a110c);
+    border: 1px solid var(--line);
+    box-shadow: 0 -8px 48px rgb(0 0 0 / 0.6);
+    will-change: transform, opacity;
+  }
+
+  .carousel__orbit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--orbit-radius) * 2);
+    height: calc(var(--orbit-radius) * 2);
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 1px dashed rgb(243 230 211 / 0.12);
+  }
+
+  .carousel__item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--item-size);
+    height: var(--item-size);
+    border-radius: 50%;
+    font-size: var(--item-size);
+    will-change: transform, opacity;
+    -webkit-user-drag: none;
+  }
+
+  .carousel__item :global(.carousel__bubble) {
+    position: relative;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  }
+
+  .carousel__glow {
+    position: absolute;
+    inset: -40%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 62%);
+    pointer-events: none;
+  }
+
+  .carousel__slot {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - var(--orbit-radius));
+    width: calc(var(--item-size) + 18px);
+    height: calc(var(--item-size) + 18px);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(243 230 211 / 0.06) 55%, rgb(243 230 211 / 0) 72%);
+    transition: filter var(--dur-base) var(--ease-out);
+  }
+
+  .carousel__slot::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -12px;
+    width: 0;
+    height: 0;
+    translate: -50% 0;
+    border: 5px solid transparent;
+    border-top: 6px solid var(--cream);
+    opacity: 0.6;
+  }
+
+  .carousel__progress {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    rotate: -90deg;
+  }
+
+  .carousel__progress-track {
+    fill: none;
+    stroke: rgb(243 230 211 / 0.35);
+    stroke-width: 2.5;
+    stroke-dasharray: 4 3;
+    transition: stroke var(--dur-base) var(--ease-out);
+  }
+
+  .carousel__progress-bar {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: 100;
+  }
+
+  .carousel.is-slot-filled .carousel__progress-track {
+    stroke: rgb(243 230 211 / 0.8);
+    stroke-dasharray: none;
+  }
+
+  .carousel.is-counting .carousel__progress-track {
+    stroke: rgb(224 89 31 / 0.25);
+    stroke-dasharray: none;
+  }
+
+  .carousel__count {
+    display: none;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 0.5em;
+    line-height: 1;
+  }
+
+  .carousel__item.is-counting :global(.icon) {
+    display: none;
+  }
+
+  .carousel__item.is-counting .carousel__count {
+    display: block;
+  }
+
+  .carousel__item.is-counting {
+    cursor: pointer;
+  }
+
+  .carousel__label {
+    position: absolute;
+    left: var(--cx);
+    top: calc(var(--cy) + var(--label-offset));
+    translate: -50% 0;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      translate var(--dur-base) var(--ease-out);
+  }
+
+  .carousel:not(.is-label-visible) .carousel__label {
+    opacity: 0;
+    translate: -50% 8px;
+  }
+
+  .carousel__current {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .carousel__name {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 36px;
+    line-height: 1.2;
+  }
+
+  .carousel__handle {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cream-muted);
+  }
+
+  .carousel__hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--cream-dim);
+  }
+
+  .carousel__chevron {
+    font-size: 9px;
+  }
+
+  .carousel__hint-pointer {
+    display: none;
+  }
+
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    .carousel__hint-touch {
+      display: none;
+    }
+
+    .carousel__hint-pointer {
+      display: inline;
+    }
+  }
+
+  .carousel__cancel {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: auto;
+    transition: scale var(--dur-fast) var(--ease-out);
+  }
+
+  .carousel__cancel:active {
+    scale: 0.96;
+  }
+
+  .carousel.is-counting .carousel__hint {
+    display: none;
+  }
+
+  .carousel.is-counting .carousel__cancel {
+    display: flex;
+  }
+
+  .carousel__close:focus-visible {
+    position: absolute;
+    top: max(16px, env(safe-area-inset-top));
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  @media (min-width: 1024px) {
+    .carousel__name {
+      font-size: 48px;
+    }
+
+    .carousel__handle {
+      font-size: 16px;
+    }
+
+    .carousel__current {
+      gap: 6px;
+    }
+
+    .carousel__hint {
+      margin-top: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carousel[open] {
+      animation: carousel-fade 150ms linear;
+    }
+
+    .carousel__label {
+      transition: none;
+    }
+
+    @keyframes carousel-fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>

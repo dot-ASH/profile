@@ -1,0 +1,60 @@
+---
+import type { ProfileLink } from '../data/profile';
+import Icon from './Icon.astro';
+
+interface Props {
+  link: ProfileLink;
+  class?: string;
+}
+
+const { link, class: className } = Astro.props;
+---
+
+<span class:list={['bubble', `bubble--${link.id}`, className]}>
+  <Icon icon={link.icon} />
+  <slot />
+</span>
+
+<style>
+  .bubble {
+    display: grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    color: #fff;
+  }
+
+  .bubble > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .bubble :global(.icon) {
+    height: 0.44em;
+  }
+
+  .bubble--linkedin {
+    background: #0a66c2;
+  }
+
+  .bubble--github {
+    background: #fff;
+    color: #181717;
+  }
+
+  .bubble--email {
+    background: #ea4335;
+  }
+
+  .bubble--instagram {
+    background: linear-gradient(225deg, #515bd4, #8134af 25%, #dd2a7b 50%, #f58529 75%, #feda77);
+  }
+
+  .bubble--discord {
+    background: #5865f2;
+  }
+
+  .bubble--reddit {
+    background: #ff4500;
+  }
+</style>

@@ -1,0 +1,164 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { Image } from 'astro:assets';
+import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
+import cover from '../assets/img/cover.jpg';
+import { music } from '../data/profile';
+import Icon from './Icon.astro';
+
+const audioFileExists = existsSync(join(process.cwd(), 'public', music.audioPath));
+const trackDescription = `${music.title} by ${music.artist}`;
+---
+
+<div
+  class="chip enter"
+  style="--enter-name: enter-drop; --enter-delay: 280ms; --enter-duration: 320ms"
+  data-music
+  data-audio-src={audioFileExists ? music.audioPath : undefined}
+  data-track={trackDescription}
+>
+  <Image class="chip__cover" src={cover} alt="" width={80} height={80} loading="eager" />
+  <span class="chip__track">
+    <span class="chip__title">{music.title}</span>
+    <span class="chip__artist">{music.artist}</span>
+  </span>
+  <a class="chip__play" href={music.trackUrl} aria-label={`Listen to ${trackDescription} on Spotify`} data-music-toggle>
+    <Icon icon={faPlay} class="chip__glyph chip__glyph--play" />
+    <Icon icon={faPause} class="chip__glyph chip__glyph--pause" />
+  </a>
+</div>
+
+<script>
+  import { setUpMusicChip } from '../scripts/music';
+  setUpMusicChip();
+</script>
+
+<style>
+  .chip {
+    --cover-size: 32px;
+    --play-size: 32px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    min-width: 0;
+  }
+
+  .chip__cover {
+    width: var(--cover-size);
+    height: var(--cover-size);
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+    animation: chip-spin 6s linear infinite paused;
+  }
+
+  .chip[data-playing] .chip__cover {
+    animation-play-state: running;
+  }
+
+  .chip__track {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .chip__title {
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  .chip__artist {
+    font-size: 11px;
+    line-height: 14px;
+    color: var(--cream-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chip__play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--play-size);
+    height: var(--play-size);
+    flex: none;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--bg);
+    font-size: 11px;
+    transition: scale var(--dur-fast) var(--ease-out);
+  }
+
+  .chip__play:active {
+    scale: 0.92;
+  }
+
+  .chip__play :global(.chip__glyph) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 180ms var(--ease-out),
+      rotate 180ms var(--ease-out);
+  }
+
+  .chip__play :global(.chip__glyph--play) {
+    translate: 1px 0;
+  }
+
+  .chip__play :global(.chip__glyph--pause) {
+    opacity: 0;
+    rotate: -90deg;
+  }
+
+  .chip[data-playing] .chip__play :global(.chip__glyph--play) {
+    opacity: 0;
+    rotate: 90deg;
+  }
+
+  .chip[data-playing] .chip__play :global(.chip__glyph--pause) {
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  @keyframes chip-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .chip {
+      --cover-size: 40px;
+      --play-size: 40px;
+      gap: 12px;
+    }
+
+    .chip__title {
+      font-size: 14px;
+      line-height: 18px;
+    }
+
+    .chip__artist {
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .chip__play {
+      font-size: 13px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip__cover {
+      animation: none;
+    }
+  }
+</style>

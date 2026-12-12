@@ -1,0 +1,65 @@
+---
+import { faArrowUpRightFromSquare, faGlobe } from '@fortawesome/free-solid-svg-icons';
+import { portfolio } from '../data/profile';
+import Icon from './Icon.astro';
+---
+
+<a class="portfolio enter" style="--enter-delay: 280ms; --enter-duration: 320ms" href={portfolio.url}>
+  <Icon icon={faGlobe} class="portfolio__globe" />
+  <span class="portfolio__label">{portfolio.label}</span>
+  <Icon icon={faArrowUpRightFromSquare} class="portfolio__arrow" />
+</a>
+
+<style>
+  .portfolio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition:
+      background-color var(--dur-base) var(--ease-out),
+      scale var(--dur-fast) var(--ease-out);
+  }
+
+  .portfolio :global(.portfolio__arrow) {
+    font-size: 12px;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .portfolio:active {
+    scale: 0.98;
+  }
+
+  @media (hover: hover) {
+    .portfolio:hover {
+      background: var(--accent-bright);
+    }
+
+    .portfolio:hover :global(.portfolio__arrow) {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .portfolio {
+      width: auto;
+      height: 56px;
+      padding: 0 28px;
+      gap: 10px;
+      font-size: 16px;
+    }
+
+    .portfolio :global(.portfolio__arrow) {
+      font-size: 13px;
+    }
+  }
+</style>

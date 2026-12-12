@@ -1,0 +1,152 @@
+---
+import { links, linksHiddenCount, linksShownInButton } from '../data/profile';
+import LinkBubble from './LinkBubble.astro';
+
+const shownNames = linksShownInButton.map((link) => link.name).join(', ');
+---
+
+<details class="links enter" style="--enter-delay: 320ms; --enter-duration: 320ms" data-links>
+  <summary class="links__trigger" aria-label={`Find me on ${shownNames} and ${linksHiddenCount} more`} data-links-trigger>
+    <span class="links__stack" data-links-stack>
+      {
+        linksShownInButton.map((link, index) => (
+          <span class="links__slot" style={`--slot: ${index}`}>
+            <LinkBubble link={link} />
+          </span>
+        ))
+      }
+      <span class="links__slot links__more" style={`--slot: ${linksShownInButton.length}`}>
+        <span class="links__count">+{linksHiddenCount}</span>
+      </span>
+    </span>
+    <span class="links__caption" aria-hidden="true">find me on</span>
+  </summary>
+  <ul class="links__fallback">
+    {
+      links.map((link) => (
+        <li>
+          <a href={link.url} aria-label={`${link.name}: ${link.handle}`}>
+            <LinkBubble link={link} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</details>
+
+<style>
+  .links {
+    --bubble-size: 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .links__trigger {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    border-radius: 999px;
+  }
+
+  .links__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .links__stack {
+    display: flex;
+    align-items: center;
+    padding: 6px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: var(--bubble-size);
+    transition: scale var(--dur-fast) var(--ease-out);
+  }
+
+  .links__slot {
+    display: grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--surface);
+    animation: links-slot-in var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(380ms + var(--slot) * 30ms);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .links__slot + .links__slot {
+    margin-left: -0.28em;
+  }
+
+  .links__more {
+    width: 1.16em;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--bg);
+  }
+
+  .links__count {
+    font-size: 0.36em;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .links__caption {
+    font-size: 12px;
+    color: var(--cream-dim);
+  }
+
+  .links__trigger:active .links__stack {
+    scale: 0.97;
+  }
+
+  @media (hover: hover) {
+    .links__trigger:hover .links__slot {
+      transform: translateX(calc(var(--slot) * 4px));
+    }
+  }
+
+  .links__fallback {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 44px;
+  }
+
+  :global(.js) .links__fallback {
+    display: none;
+  }
+
+  @keyframes links-slot-in {
+    from {
+      opacity: 0;
+      translate: -12px 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .links {
+      --bubble-size: 44px;
+    }
+
+    .links__caption {
+      font-size: 13px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .links__slot {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,257 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import LinkCarousel from '../components/LinkCarousel.astro';
+import LinksButton from '../components/LinksButton.astro';
+import MusicChip from '../components/MusicChip.astro';
+import PlaylistButton from '../components/PlaylistButton.astro';
+import PortfolioPill from '../components/PortfolioPill.astro';
+import { infoLine, person } from '../data/profile';
+---
+
+<Base>
+  <div class="page">
+    <Hero />
+
+    <header class="topbar">
+      <MusicChip />
+      <PlaylistButton />
+    </header>
+
+    <main class="content" data-carousel-anchor>
+      <div class="identity">
+        <h1 class="name enter" style="--enter-delay: 160ms; --enter-distance: 16px">
+          <span class="name__text">{person.name}</span>
+        </h1>
+        <p class="info enter" style="--enter-delay: 220ms; --enter-duration: 320ms">
+          <span>{infoLine}</span>
+          <span class="info__separator" aria-hidden="true">·</span>
+          <span>{person.location}</span>
+        </p>
+        <p class="tagline enter" style="--enter-delay: 260ms; --enter-duration: 320ms">{person.tagline}</p>
+      </div>
+
+      <div class="actions">
+        <PortfolioPill />
+        <LinksButton />
+      </div>
+    </main>
+
+    <footer class="footer enter" style="--enter-name: enter-fade; --enter-delay: 340ms">
+      © {new Date().getFullYear()} {person.name}
+    </footer>
+  </div>
+
+  <LinkCarousel />
+</Base>
+
+<style>
+  .page {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--topbar-height) minmax(190px, 1fr) auto auto;
+    min-height: 100dvh;
+  }
+
+  .page > :global(.hero) {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+
+  .topbar {
+    grid-column: 1;
+    grid-row: 1;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  }
+
+  .content {
+    grid-column: 1;
+    grid-row: 3;
+    z-index: 1;
+    justify-self: center;
+    width: min(100% - 40px, 420px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 40px;
+    line-height: 46px;
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+  }
+
+  .name__text {
+    display: block;
+  }
+
+  .info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 6px;
+    font-size: clamp(12.5px, 3.6vw, 14px);
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  .info > span {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 379px) {
+    .info {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .info__separator {
+      display: none;
+    }
+  }
+
+  .tagline {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--cream-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .footer {
+    grid-column: 1;
+    grid-row: 4;
+    padding: 14px 20px max(28px, env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 11px;
+    color: var(--cream-faint);
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .topbar {
+      width: min(100%, 480px);
+      justify-self: center;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page {
+      grid-template-columns: minmax(0, 47.4fr) minmax(0, 52.6fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      height: 100dvh;
+      min-height: 600px;
+      padding: 24px;
+    }
+
+    .page > :global(.hero) {
+      grid-column: 1;
+      grid-row: 1 / -1;
+    }
+
+    .topbar,
+    .content,
+    .footer {
+      grid-column: 2;
+      margin-left: clamp(40px, 5.6vw, 80px);
+      margin-right: clamp(24px, 2.8vw, 40px);
+    }
+
+    .topbar {
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 16px 0 0;
+    }
+
+    .content {
+      grid-row: 2;
+      align-self: center;
+      justify-self: stretch;
+      width: auto;
+      align-items: flex-start;
+      gap: 36px;
+      text-align: left;
+      container-type: inline-size;
+    }
+
+    .identity {
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .name {
+      font-size: min(15.6cqi, 104px);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      overflow: clip;
+      overflow-clip-margin: 8px;
+      padding-bottom: 4px;
+      animation: none;
+    }
+
+    .name__text {
+      animation: name-reveal 520ms var(--ease-out) 160ms both;
+    }
+
+    .info {
+      justify-content: flex-start;
+      font-size: 20px;
+      line-height: 28px;
+    }
+
+    .tagline {
+      display: none;
+    }
+
+    .actions {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 20px;
+      width: auto;
+    }
+
+    .footer {
+      grid-row: 3;
+      padding: 0 0 15px;
+      text-align: left;
+      font-size: 12px;
+    }
+  }
+
+  @keyframes name-reveal {
+    from {
+      translate: 0 105%;
+    }
+  }
+
+  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .name__text {
+      animation: enter-fade 200ms linear both;
+    }
+  }
+</style>
